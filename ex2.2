@@ -1,0 +1,99 @@
+import java.io.*;
+import java.util.*;
+
+class Student implements Serializable {
+    int studentID;
+    String name;
+    String grade;
+    public Student(int studentID, String name, String grade) {
+        this.studentID = studentID;
+        this.name = name;
+        this.grade = grade;
+    }
+    public String toString() {
+        return studentID + " " + name + " " + grade;
+    }
+}
+
+class Employee {
+    String name, designation;
+    int id;
+    double salary;
+    public Employee(int id, String name, String designation, double salary) {
+        this.id = id;
+        this.name = name;
+        this.designation = designation;
+        this.salary = salary;
+    }
+    public String toString() {
+        return id + " " + name + " " + designation + " " + salary;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("Part (a): Sum Using Autoboxing and Unboxing");
+        System.out.print("Enter numbers separated by space: ");
+        String input = sc.nextLine();
+        String[] arr = input.split(" ");
+        ArrayList<Integer> list = new ArrayList<>();
+        for (String s : arr) list.add(Integer.parseInt(s));
+        int sum = 0;
+        for (Integer x : list) sum += x;
+        System.out.println("Sum = " + sum);
+
+        System.out.println("\nPart (b): Serialization and Deserialization");
+        Student st = new Student(101, "Ankit", "A");
+        ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("student.dat"));
+        oos.writeObject(st);
+        oos.close();
+        ObjectInputStream ois = new ObjectInputStream(new FileInputStream("student.dat"));
+        Student st2 = (Student) ois.readObject();
+        ois.close();
+        System.out.println("Deserialized Student: " + st2);
+
+        System.out.println("\nPart (c): Employee Management System");
+        File file = new File("employees.txt");
+        while (true) {
+            System.out.println("\n1. Add Employee\n2. Display Employees\n3. Exit");
+            System.out.print("Choice: ");
+            int ch = sc.nextInt();
+            sc.nextLine();
+            if (ch == 1) {
+                System.out.print("Enter ID: ");
+                int id = sc.nextInt();
+                sc.nextLine();
+                System.out.print("Enter Name: ");
+                String name = sc.nextLine();
+                System.out.print("Enter Designation: ");
+                String des = sc.nextLine();
+                System.out.print("Enter Salary: ");
+                double sal = sc.nextDouble();
+                BufferedWriter bw = new BufferedWriter(new FileWriter(file, true));
+                bw.write(id + "," + name + "," + des + "," + sal);
+                bw.newLine();
+                bw.close();
+                System.out.println("Employee Added.");
+            } else if (ch == 2) {
+                if (!file.exists()) System.out.println("No Records Found.");
+                else {
+                    BufferedReader br = new BufferedReader(new FileReader(file));
+                    String line;
+                    System.out.println("\nEmployee Records:");
+                    while ((line = br.readLine()) != null) {
+                        String[] p = line.split(",");
+                        Employee e = new Employee(Integer.parseInt(p[0]), p[1], p[2], Double.parseDouble(p[3]));
+                        System.out.println(e);
+                    }
+                    br.close();
+                }
+            } else if (ch == 3) {
+                System.out.println("Exiting...");
+                break;
+            } else System.out.println("Invalid Choice");
+        }
+    }
+}
